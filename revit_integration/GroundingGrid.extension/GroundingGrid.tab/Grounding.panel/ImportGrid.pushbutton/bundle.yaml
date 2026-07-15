@@ -1,0 +1,5 @@
+title: Import Grid
+tooltip: >
+  Import a grounding grid layout (conductor lines + ground rods) exported as
+  JSON from the Substation Grounding Grid Design Tool, as model lines in the
+  active Revit model.

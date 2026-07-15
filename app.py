@@ -2,6 +2,8 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from grounding.calculations import GridInputs, calculate
+from grounding.export import export_json
+from grounding.layout import conductor_lines, ground_rod_points
 
 st.set_page_config(page_title="Substation Grounding Grid Design (IEEE 80)", layout="wide")
 st.title("Substation Grounding Grid Design — IEEE 80")
@@ -69,27 +71,11 @@ col_plot, col_results = st.columns([1, 1])
 with col_plot:
     st.subheader("Grid Layout")
     fig, ax = plt.subplots(figsize=(5, 5))
-    for i in range(inputs.conductors_x):
-        y = i * length_y / (inputs.conductors_x - 1) if inputs.conductors_x > 1 else 0
-        ax.plot([0, length_x], [y, y], color="tab:blue")
-    for i in range(inputs.conductors_y):
-        x = i * length_x / (inputs.conductors_y - 1) if inputs.conductors_y > 1 else 0
-        ax.plot([x, x], [0, length_y], color="tab:blue")
-    if inputs.num_ground_rods > 0 and inputs.rods_on_perimeter:
-        perimeter_pts = []
-        n = inputs.num_ground_rods
-        for i in range(n):
-            frac = i / n
-            d = frac * results.perimeter
-            if d <= length_x:
-                perimeter_pts.append((d, 0))
-            elif d <= length_x + length_y:
-                perimeter_pts.append((length_x, d - length_x))
-            elif d <= 2 * length_x + length_y:
-                perimeter_pts.append((length_x - (d - length_x - length_y), length_y))
-            else:
-                perimeter_pts.append((0, length_y - (d - 2 * length_x - length_y)))
-        xs, ys = zip(*perimeter_pts)
+    for start, end in conductor_lines(inputs):
+        ax.plot([start[0], end[0]], [start[1], end[1]], color="tab:blue")
+    rod_points = ground_rod_points(inputs, results.perimeter)
+    if rod_points:
+        xs, ys = zip(*rod_points)
         ax.scatter(xs, ys, color="tab:red", zorder=5, label="Ground rods")
         ax.legend(loc="upper right")
     ax.set_xlabel("X (m)")
@@ -146,3 +132,11 @@ with col_results:
                 "Surface layer resistivity used (Ω·m)": round(results.surface_layer_resistivity, 1),
             }
         )
+
+    st.download_button(
+        "Export layout for Revit (JSON)",
+        data=export_json(inputs, results),
+        file_name="grounding_grid_layout.json",
+        mime="application/json",
+        help="Import into Revit with the pyRevit script in revit_integration/",
+    )
