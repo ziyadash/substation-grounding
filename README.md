@@ -29,6 +29,8 @@ python3 -m venv .venv
 .venv/bin/streamlit run app.py
 ```
 
+<img width="1440" height="748" alt="image" src="https://github.com/user-attachments/assets/e8d25e43-3cc9-4b25-bbff-1f447fb4e6ed" />
+
 Then open the local URL Streamlit prints (default `http://localhost:8501`).
 
 ## Project structure
