@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from grounding.calculations import GridInputs, calculate
-from grounding.export import export_json
+from grounding.export import export_json, export_report_csv
 from grounding.layout import conductor_lines, ground_rod_points
 
 st.set_page_config(page_title="Substation Grounding Grid Design (IEEE 80)", layout="wide")
@@ -139,4 +139,12 @@ with col_results:
         file_name="grounding_grid_layout.json",
         mime="application/json",
         help="Import into Revit with the pyRevit script in revit_integration/",
+    )
+
+    st.download_button(
+        "Download calculation report (CSV)",
+        data=export_report_csv(inputs, results),
+        file_name="grounding_calculation_report.csv",
+        mime="text/csv",
+        help="Inputs and unrounded results for spreadsheet review; not an independent design validation.",
     )
