@@ -20,6 +20,7 @@ Given soil resistivity, grid geometry, fault current, and fault clearing time, t
 - Live grid layout visualization showing conductors and rod placement
 - Expandable panel showing all intermediate calculation values
 - Export the computed grid layout as JSON for use in Revit (see below)
+- Download all inputs and unrounded calculation results as CSV for spreadsheet review
 
 ## Running locally
 
@@ -69,3 +70,17 @@ and verify it in your own Revit/pyRevit setup before relying on it.
 ## Reference
 
 Formulas are based on IEEE Std 80-2013, "IEEE Guide for Safety in AC Substation Grounding."
+
+## Checking CSV reports
+
+The report uses `section`, `parameter`, and `value` columns. Parameter names
+match the Python calculation API. Missing optional inputs are recorded as
+`not set`; booleans use `True`/`False`. Values are exported without display
+rounding. The report records the app calculation, not independent validation
+of its equations or suitability for a particular design.
+
+Run the export regression tests without additional dependencies:
+
+```bash
+python3 -m unittest discover -s tests -v
+```

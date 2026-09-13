@@ -2,7 +2,10 @@
 in revit_integration/ (see project README for how the two connect).
 """
 
+import csv
+import io
 import json
+from dataclasses import fields
 
 from .calculations import GridInputs, GridResults
 from .layout import conductor_lines, ground_rod_points
@@ -34,3 +37,21 @@ def to_dict(inputs: GridInputs, results: GridResults) -> dict:
 
 def export_json(inputs: GridInputs, results: GridResults) -> str:
     return json.dumps(to_dict(inputs, results), indent=2)
+
+
+def export_report_csv(inputs: GridInputs, results: GridResults) -> str:
+    """Export every input and unrounded result for spreadsheet review.
+
+    Field names retain the calculation API names; units are documented in
+    GridInputs/GridResults and the app. This is a calculation record, not
+    an independent validation of the model.
+    """
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(["section", "parameter", "value"])
+    for section, obj in (("input", inputs), ("result", results)):
+        for field in fields(obj):
+            value = getattr(obj, field.name)
+            writer.writerow([section, field.name, "not set" if value is None else value])
+    writer.writerow(["result", "passes", results.passes])
+    return output.getvalue()
